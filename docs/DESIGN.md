@@ -303,7 +303,7 @@ comment.
 
 ### Language
 
-Python 3.14 or newer, the floor declared in `pyproject.toml`. Built as a
+Python 3.10 or newer, the floor declared in `pyproject.toml`. Built as a
 src-layout package and installed with `pipx` from the git repository.
 
 ### Key dependencies
@@ -350,13 +350,13 @@ Dev tooling goes in `[dependency-groups]` rather than
 the wheel, appear on PyPI, and turn `pip install ls-sql[dev]` into a supported
 offer. Dev tooling is a fact about the working copy, not about the installed
 artifact. Dependency groups stay local and never ship, which is the honest
-description of what `ruff` and `black` are to this project. `--group` needs pip
-25.1 or newer, which both the local venv and CI run well past.
+description of what `ruff` is to this project. `--group` needs pip 25.1 or
+newer, which both the local venv and CI run well past.
 
 The dev pins stay exact while the runtime floors do not, and the asymmetry is
-deliberate. A pinned `ruff` freezes a rule set, so local and CI agree on what
-counts as a lint failure. `pytest` has no rule set to freeze and stays
-unpinned.
+deliberate. A pinned `ruff` freezes a rule set and a formatting style, so local
+and CI agree on what counts as a lint or format failure. `pytest` has no rule
+set to freeze and stays unpinned.
 
 ### `main()` returns a code, it does not exit
 
@@ -392,7 +392,7 @@ See [RESULTS.md](RESULTS.md) for the measured numbers over a million files.
 ```toml
 [project]
 name = "ls-sql"
-requires-python = ">=3.14"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = ["mutagen>=1.47.0", "piexif>=1.1.3", "pillow>=12.2.0"]

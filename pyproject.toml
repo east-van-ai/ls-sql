@@ -1,10 +1,10 @@
 [project]
 name = "ls-sql"
-version = "0.16.3"
+version = "0.16.4"
 description = "A pipeable extension of ls with SQL querying and file metadata harvesting."
 readme = "README.md"
 authors = [{ name = "East Van AI", email = "east-van-ai@proton.me" }]
-requires-python = ">=3.14"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 # Only what ls-sql imports. Floors, not pins: the floor is the version ls-sql
@@ -24,7 +24,6 @@ ls-sql = "lssql.cli:main"
 # `pip install -e . --group dev` (needs pip 25.1+).
 [dependency-groups]
 dev = [
-    "black==26.5.1",
     "pytest",
     "pytest-cov",
     "ruff==0.16.0",

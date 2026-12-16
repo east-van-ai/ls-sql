@@ -112,10 +112,10 @@ never one to produce.
 Both bare words are pinned to a fixed slot. The path is read off `sys.argv`
 directly, and the parser holds the command word.
 
-Since Python 3.12, argparse back-fills a trailing optional positional from a
-token appearing after any number of flags. `ls-sql harvest --commit .` parses
-happily with the path set, even though the documented grammar puts the path
-immediately after the command. Accepting it would let the real grammar drift
+Argparse back-fills a trailing optional positional from a token appearing
+after any number of flags. `ls-sql harvest --commit .` parses happily with
+the path set, even though the documented grammar puts the path immediately
+after the command. Accepting it would let the real grammar drift
 away from the written one, one convenience at a time.
 
 So the path is read off the front of the command line and nowhere else.

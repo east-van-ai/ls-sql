@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.16.4] - 2026-12-16
+
+### Changed
+
+- Python 3.10 is the floor, down from 3.14, and CI runs every version from 3.10 to
+  3.15.
+- CI checks formatting with `ruff format`, and black is no longer a dev dependency.
+- CI runs on `actions/checkout` and `actions/setup-python` v7.
+
 ## [0.16.3] - 2026-09-24
 
 ### Fixed

@@ -1,5 +1,7 @@
 # ls-sql
 
+![CI](https://github.com/east-van-ai/ls-sql/actions/workflows/ci.yaml/badge.svg)
+
 > A pipeable extension of `ls` with SQL querying and file metadata harvesting.
 
 Software dies. Filenames don't.
@@ -42,7 +44,7 @@ Built for macOS, where the filename ceiling is 255 characters.
 
 ## Install
 
-Requires Python 3.14 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
 pipx install "git+https://github.com/east-van-ai/ls-sql.git"

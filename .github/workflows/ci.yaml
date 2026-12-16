@@ -1,5 +1,6 @@
 # GitHub CI/CD workflow for Python project
-# Always runs tests then lint (ruff + black) on push to main and pull requests
+# Always runs tests then lint and format checks (ruff) on push to main and pull requests,
+# once per Python from the 3.10 floor to 3.15
 name: ci
 on:
   push:
@@ -9,12 +10,15 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: actions/checkout@v5
-      - name: set up python
-        uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - name: set up python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: ${{ matrix.python-version }}
       - name: install dependencies
         # the pip upgrade is load-bearing: --group needs pip 25.1 or newer
         run: |
@@ -25,4 +29,4 @@ jobs:
       - name: lint
         run: |
           ruff check src tests
-          black --target-version py314 --check src/ tests/
+          ruff format --check src tests

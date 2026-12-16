@@ -340,9 +340,7 @@ def test_pipe_mode_multiple_lines(tmp_path):
     """
     pipe mode: multiple filenames piped through stdin are all printed.
     """
-    fake_input = (
-        f"{tmp_path}/alpha.jpg\n" f"{tmp_path}/beta.jpg\n" f"{tmp_path}/gamma.png\n"
-    )
+    fake_input = f"{tmp_path}/alpha.jpg\n{tmp_path}/beta.jpg\n{tmp_path}/gamma.png\n"
 
     with (
         patch("lssql.cli.stdin_has_content", return_value=True),

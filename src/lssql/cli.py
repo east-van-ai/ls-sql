@@ -171,12 +171,12 @@ def stdin_has_content() -> bool:
     try:
         if stream.isatty():
             return False
-    except AttributeError, ValueError:
+    except (AttributeError, ValueError):
         return False
 
     try:
         mode = os.fstat(stream.fileno()).st_mode
-    except AttributeError, OSError, ValueError, io.UnsupportedOperation:
+    except (AttributeError, OSError, ValueError, io.UnsupportedOperation):
         # No usable descriptor (closed, or replaced by an object without one).
         return False
 

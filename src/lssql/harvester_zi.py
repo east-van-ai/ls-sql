@@ -56,7 +56,7 @@ def _extract_zip_tags(filepath: str) -> dict:
     try:
         with zipfile.ZipFile(filepath, "r") as zf:
             entries = [e for e in zf.infolist() if not _is_resource_fork(e)]
-    except zipfile.BadZipFile, OSError:
+    except (zipfile.BadZipFile, OSError):
         return {}
 
     if not entries:

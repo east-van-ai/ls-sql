@@ -11,7 +11,7 @@ def _safe(d, ifd, tag):
     """safely extract a tag value from an EXIF IFD dict."""
     try:
         return d[ifd][tag]
-    except KeyError, TypeError:
+    except (KeyError, TypeError):
         return None
 
 
