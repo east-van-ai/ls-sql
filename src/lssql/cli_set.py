@@ -4,16 +4,15 @@
 # https://github.com/east-van-ai/ls-sql
 #
 # Write user-defined tags into filenames. Un-harvested files are harvested
-# first, silently. ls:fh is protected and silently skipped. Writes to any
-# 2-letter namespace other than ud: are rejected, since those belong to the
-# built-in harvesters.
+# first, silently. Writes to any 2-letter namespace other than ud: are
+# rejected, ls:fh included, since those belong to the built-in harvesters.
 #
 # Usage:
 #
 #   ls-sql set PATH --tags "ud:key=value"
 #   ls-sql set PATH --tags "ud:a=1^ud:b=2" --commit
 #   ls-sql set PATH --tags "ud:trip=london" -R --commit
-#   ls-sql set PATH --tags "ud:album=x" --fh ab2c3d,9fs7g1 --commit
+#   ls-sql set PATH --tags "ud:album=x" --fh ab2c3d,9f57e1 --commit
 #
 # Operators: = overwrite, += append, -= remove a value, == delete the tag.
 # Multiple operations are caret-separated, same as the filename format.

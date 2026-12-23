@@ -3,7 +3,7 @@
 #
 # https://github.com/east-van-ai/ls-sql
 #
-# Strip harvested tags and restore original filenames.
+# Strip every tag, ud: tags included, and restore original filenames.
 #
 # Usage:
 #
@@ -11,9 +11,9 @@
 #   ls-sql reset PATH --commit       restore original filenames
 #   ls-sql reset PATH --commit -R    recurse into subdirectories
 #
-# Everything between the first and second ^^^ goes. The human comment right
-# of the second ^^^ is preserved, and the original filename left of the first
-# ^^^ was never modified, so this is lossless.
+# Everything between the first and second ^^^ goes. The original filename left
+# of the first ^^^ was never modified, so it comes back exactly. A human comment
+# right of the second ^^^ is preserved, and the boundaries stay with it.
 #
 # Dry run by default. --commit is the single escalation that renames.
 #

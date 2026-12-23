@@ -185,7 +185,7 @@ def stdin_has_content() -> bool:
 
 def pipe_through(lines) -> None:
     """
-    print each piped line as the full path of its parsed Hatfile name.
+    print each piped line as the path of its parsed Hatfile name.
 
     Piped mode, a bare ls-sql with content on stdin. It takes any iterable of
     lines rather than reading sys.stdin itself, so it runs without main().

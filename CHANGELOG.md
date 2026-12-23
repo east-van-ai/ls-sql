@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.16.5] - 2026-12-23
+
+### Changed
+
+- CI runs through uv, and a `build` job builds the wheel on every run.
+- Development runs on uv, and the package builds with `uv_build`, not setuptools.
+
+### Fixed
+
+- The built-in help for `list`, `set`, and `reset` matches what each command does.
+
 ## [0.16.4] - 2026-12-16
 
 ### Changed

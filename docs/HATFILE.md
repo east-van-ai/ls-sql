@@ -98,8 +98,9 @@ ud:*     Anything that does not overlap with native tags
 
 ## Reversibility
 
-Stripping all tags between the first and second `^^^` restores the original
-filename exactly. Hatfile operations are fully reversible by design.
+The original stem is never modified, so everything left of the first `^^^` is
+always the name the file started with. Drop the rest, keep the extension, and
+the original filename is back exactly.
 
 ## Any tool can read it
 
@@ -111,8 +112,8 @@ the same 65,536 matches:
 | | | |
 | --- | --- | --- |
 | `rg --files -g "*evai:fruit=apple*"` | 1.0 sec | ripgrep, walks in parallel |
-| `ls-sql list --query "SELECT * WHERE evai:fruit='apple'"` | 13.8 sec | Python, parses each name into tags |
-| `find -name "*evai:fruit=apple*"` | 17.6 sec | one thread, stats each entry |
+| `ls-sql list . -R --query "SELECT * WHERE evai:fruit='apple'"` | 13.8 sec | Python, parses each name into tags |
+| `find . -name "*evai:fruit=apple*"` | 17.6 sec | one thread, stats each entry |
 
 None of them knows what a Hatfile is. `find` is already on every Unix machine
 and needs nothing installed. ripgrep has to be installed, and repays it by
@@ -149,8 +150,6 @@ More at [github.com/east-van-ai](https://github.com/east-van-ai)
 ## Status
 
 Early standard. Stable filename format. Reference implementation active.
-
-Contact: <east-van-ai@proton.me>
 
 ---
 

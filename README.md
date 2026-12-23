@@ -14,7 +14,7 @@ ls-sql writes the metadata into the filename instead.
 
 ```text
 00234-1234567890.png
-00234-1234567890^^^ls:hd=20260503^ls:fh=a3f2c8f91b^ls:dw=512^ls:dh=768^^^.png
+00234-1234567890^^^ls:hd=20260503^ls:fh=a3f2c8f91b6e2d74^ls:dw=512^ls:dh=768^^^.png
 ```
 
 One file, before and after a harvest. Everything ls-sql knows now lives in a
@@ -33,7 +33,7 @@ original name back, exactly.
 - Reads EXIF, ID3, image dimensions, and ZIP contents, then writes them into
   the name.
 - Queries them back in SQL: `SELECT * WHERE ex:cam='fujifilm-x-t5'`.
-- Prints one full path per line, so the output pipes into anything.
+- Prints one path per line, so the output pipes into anything.
 - Hashes the content, so it can tell you when a file changed underneath you.
 - Puts the original filename back, exactly, whenever you ask.
 
@@ -50,7 +50,7 @@ Requires Python 3.10 or newer.
 pipx install "git+https://github.com/east-van-ai/ls-sql.git"
 ```
 
-For development, clone the repo and `pip install -e . --group dev` in a venv.
+For development, clone the repo and run `uv sync`.
 
 ## Usage
 
@@ -112,8 +112,9 @@ up here.
 ls-sql verify ~/photos
 ```
 
-`reset` strips the harvested tags and puts the original filename back, exactly
-as it was. Your own comment on the right of the second `^^^` survives.
+`reset` strips every tag, your own `ud:` tags included, and puts the original
+filename back. A comment on the right of the second `^^^` survives, and keeps
+the carets in front of it.
 
 ```bash
 ls-sql reset ~/photos
@@ -144,23 +145,23 @@ You can also pick files by content hash rather than by name. The hash does not
 change when the name does, so this reaches a file you have since renamed.
 
 ```bash
-ls-sql set ~/photos --tags "ud:album=london-2006" --fh "ab2c3d,9fs7g1" --commit
+ls-sql set ~/photos --tags "ud:album=london-2006" --fh "ab2c3d,9f57e1" --commit
 ```
 
 ### Living in a pipeline
 
-`list` prints one full path per line and nothing else, so it behaves like any
-other Unix tool.
+`list` prints one path per line and nothing else, so it behaves like any other
+Unix tool.
 
 ```bash
 # Count matches
-ls-sql list . --query "SELECT * WHERE sd:mn='flux'" | wc -l
+ls-sql list . --query "SELECT * WHERE ls:dw='512'" | wc -l
 
-# Open results
-ls-sql list . | awk '{print $1}' | xargs open
+# Open results, spaces in names included
+ls-sql list . | tr '\n' '\0' | xargs -0 open
 
 # Grep output directly
-ls-sql list . -R | grep "euler-a"
+ls-sql list . -R | grep "london"
 ```
 
 A bare `ls-sql` reads paths from stdin, parses the names, and prints them back.
@@ -212,8 +213,8 @@ An album is a tag. Number the photos and the running order comes along with it,
 and a comment on the end says what you actually thought at the time.
 
 ```text
-IMG_4520^^^ls:hd=20260503^ls:fh=9b1d4e72ac6a0mha^ex:dto=2006:03:15^ud:2006-london=1^ud:where=palace^^^nice-to-meet-you.jpg
-IMG_4521^^^ls:hd=20260503^ls:fh=c3f8a12b916531uj^ex:dto=2006:04:10^ud:2006-london=2^ud:where=thames^^^is-it-raining.jpg
+IMG_4520^^^ls:hd=20260503^ls:fh=9b1d4e72ac05f318^ex:dto=2006:03:15^ud:2006-london=1^ud:where=palace^^^nice-to-meet-you.jpg
+IMG_4521^^^ls:hd=20260503^ls:fh=c3f8a12b91d7e640^ex:dto=2006:04:10^ud:2006-london=2^ud:where=thames^^^is-it-raining.jpg
 IMG_4522^^^ls:hd=20260503^ls:fh=03754271b00a0e1c^ex:dto=2006:04:15^ud:2006-london=3^ud:where=london-eye^^^you-might-melt-in-rain.jpg
 ```
 
@@ -230,7 +231,7 @@ file whatever they are called.
 
 ```bash
 ls-sql list . -R --query "SELECT * WHERE ls:fh IS NOT NULL" \
-  | awk -F'[\\^]' '{for(i=1;i<=NF;i++) if($i~/^ls:fh=/) print substr($i,6), $0}' \
+  | awk -F'[\\^]' '{for(i=1;i<=NF;i++) if($i~/^ls:fh=/) print substr($i,7), $0}' \
   | sort \
   | awk 'prev==$1 {print} {prev=$1}'
 ```

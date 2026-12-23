@@ -1,6 +1,6 @@
 [project]
 name = "ls-sql"
-version = "0.16.4"
+version = "0.16.5"
 description = "A pipeable extension of ls with SQL querying and file metadata harvesting."
 readme = "README.md"
 authors = [{ name = "East Van AI", email = "east-van-ai@proton.me" }]
@@ -20,8 +20,8 @@ dependencies = [
 ls-sql = "lssql.cli:main"
 
 # Local tooling, never shipped. A dependency group stays out of the wheel and
-# off PyPI, which an optional-dependencies extra would not. Install with
-# `pip install -e . --group dev` (needs pip 25.1+).
+# off PyPI, which an optional-dependencies extra would not. `uv sync` installs
+# it by default.
 [dependency-groups]
 dev = [
     "pytest",
@@ -30,13 +30,13 @@ dev = [
 ]
 
 [build-system]
-# >=77 for PEP 639: the SPDX `license` string and `license-files` above are
-# rejected by older setuptools, which still expects license = {text = "MIT"}.
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13.17,<0.14"]
+build-backend = "uv_build"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# The project is ls-sql and the package is lssql. Without this line uv_build
+# looks for src/ls_sql/ and the build fails.
+[tool.uv.build-backend]
+module-name = "lssql"
 
 # Deliberately no [tool.ruff.lint] select -- ls-sql runs ruff's full default
 # rule set and passes all of it. Narrowing to a hand-written list would

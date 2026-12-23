@@ -4,8 +4,9 @@
 # https://github.com/east-van-ai/ls-sql
 #
 # Read filenames and print them, optionally filtered.
-# The read-only mode, and the one that feeds a pipeline. Output is one full
-# path per line with no summary, so it pipes into any Unix tool as-is.
+# The read-only mode, and the one that feeds a pipeline. Output is one path
+# per line, starting with PATH as typed, with no summary, so it pipes into any
+# Unix tool as-is.
 #
 # Usage:
 #
@@ -13,8 +14,8 @@
 #   ls-sql list PATH -R                               recurse
 #   ls-sql list PATH --query "SELECT * WHERE k='v'"   filtered
 #
-# The query dialect supports =, CONTAINS, IS NULL, and IS NOT NULL. There is
-# no FROM clause: there is only one thing to query.
+# The query dialect supports =, CONTAINS, and IS NOT NULL. There is no FROM
+# clause: there is only one thing to query.
 #
 # Options: --query, -R
 """

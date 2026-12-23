@@ -8,10 +8,10 @@ build, and what it costs to query.
 | Parameter | Value |
 | ----------- | ------- |
 | **Files generated** | 2^20 (1,048,576) |
-| **Total size** | ~4.3GB |
+| **Total size on disk** | ~4.8GB |
 | **Generation time** | 120 seconds |
 | **Throughput** | ~8,700 files/sec |
-| **Per-file metadata** | ~4.5KB average |
+| **Per-file footprint** | ~4.5KB |
 | **Hardware** | M1 Air, 8GB RAM |
 | **Date** | 2026-08-25 |
 
@@ -100,9 +100,9 @@ ls-sql beats `find` by about 22%, doing strictly more work per entry. `find`
 spends 4.23 sec in system time against ls-sql's 2.27, so `os.scandir` avoiding
 a stat per entry more than pays for the tag parsing on top.
 
-ripgrep is thirteen times faster than either, and uses less total CPU while
-doing it. Both effects are real: a parallel walker, and a cheaper per-entry
-cost.
+ripgrep is thirteen times faster than ls-sql and seventeen times faster than
+`find`, and uses less total CPU while doing it. Both effects are real: a
+parallel walker, and a cheaper per-entry cost.
 
 ## On a spinning disk
 
@@ -132,8 +132,8 @@ The number that does survive is what the change of storage costs each tool:
 | | SSD | HDD | Ratio |
 | --- | --- | --- | --- |
 | `rg --files -g` | 1.0 sec | 5m 26s | 317x |
-| `ls-sql list --query` | 13.1 sec | 6m 08s | 28x |
-| `find -name` | 17.6 sec | 13m 02s | 43x |
+| `ls-sql list --query` | 13.8 sec | 6m 08s | 27x |
+| `find -name` | 17.6 sec | 13m 02s | 44x |
 
 ripgrep pays 317 times for moving to a platter. It was thirteen times faster
 than ls-sql on flash and is level with it here. Its advantage was never really
@@ -185,7 +185,7 @@ That makes an index a cache you regenerate rather than a database you maintain.
   parsing costs.
 - ripgrep's advantage belongs to the drive, not to the tool. Thirteen times
   faster than ls-sql on flash, level with it on a platter. Moving to the HDD
-  costs ripgrep a factor of 317, against ls-sql's 28. Whichever scanner is
+  costs ripgrep a factor of 317, against ls-sql's 27. Whichever scanner is
   right depends on the storage, which is an argument for a format any of them
   can read.
 

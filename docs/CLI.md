@@ -19,9 +19,7 @@ ls-sql <command> PATH [options]
 - **The path is a bare word, and it comes second.** Every command acts on one
   directory or file, named in `sys.argv[2]`. `.` for the current directory. One
   path, and nothing behind it: a second bare word is an error, not a token to
-  ignore. argparse cannot be trusted with this slot on its own, so the position
-  is read off the command line directly. See "Positions are decided, not
-  inferred" below.
+  ignore. See "Positions are decided, not inferred" below.
 - **Options are scoped to their command.** Each command has its own parser,
   and it knows only that command's flags. `--ext` and `--max` belong to
   harvest, `--fh` and `--tags` to set, `--query` to list. `--commit` and
@@ -29,7 +27,7 @@ ls-sql <command> PATH [options]
   command but list, and `-R` to all five. Passing a flag to a command that has
   no use for it is argparse's `unrecognized arguments`, exit 2, not something
   quietly ignored.
-- **Bare `ls-sql` prints the banner.** Module docstring to stdout, exit 0.
+- **Bare `ls-sql` prints the banner.** It goes to stdout, exit 0.
   Discovering the tool costs nothing and touches nothing.
 - **A bare command word is a help request.** `ls-sql harvest`, with nothing
   else on the line at all, prints that command's help and exits 0. Once any
@@ -42,7 +40,7 @@ ls-sql <command> PATH [options]
   loses its path argument prints help and exits 0 rather than failing loudly.
 - **Piped mode is the exception, and it is the product.** A bare `ls-sql` with
   content on stdin enters passthrough parse mode before argparse runs: read
-  paths from stdin, parse the Hatfile names, print full paths, exit 0. Piped
+  paths from stdin, parse the Hatfile names, print the paths, exit 0. Piped
   input with no command is not a usage error, it is the primary Unix-citizen
   mode. "Carries content" is a file-type test, not `isatty()`. See below.
 - **With a command word present, stdin is not an input source.** It is not read
@@ -98,8 +96,8 @@ An `--fh` prefix that matched no file also prints the usage line.
 | `1` | Any ls-sql-generated error, and `verify` finding changed content |
 | `2` | argparse's own errors: unknown command, unknown flag, missing value |
 
-`verify`'s `1` is a semantic result rather than a failure, so its message
-carries neither the `ls-sql:` prefix nor the usage line.
+`verify`'s `1` is an answer rather than a failure. Its summary goes to stdout as
+usual, and stderr stays empty.
 
 Only `0` and `1` ever come back from `main()`. Argparse hardcodes `2` inside
 `ArgumentParser.error()`, which calls `sys.exit()` itself, so that code unwinds
@@ -109,8 +107,7 @@ never one to produce.
 
 ### Positions are decided, not inferred
 
-Both bare words are pinned to a fixed slot. The path is read off `sys.argv`
-directly, and the parser holds the command word.
+Both bare words are pinned to a fixed slot.
 
 Argparse back-fills a trailing optional positional from a token appearing
 after any number of flags. `ls-sql harvest --commit .` parses happily with
@@ -118,25 +115,15 @@ the path set, even though the documented grammar puts the path immediately
 after the command. Accepting it would let the real grammar drift
 away from the written one, one convenience at a time.
 
-So the path is read off the front of the command line and nowhere else.
-`leading_paths()` walks the tokens after the command and returns the run of bare
-words ahead of the first flag. The path is the first of them. What argparse
-resolved is never consulted. ls-sql does not go hunting for a path, and does not
-guess whether a stray word looks like one.
+So the path is the first bare word after the command, ahead of any flag, and
+nowhere else. ls-sql does not go hunting for a path, and does not guess whether
+a stray word looks like one.
 
-Reading the whole run, rather than one token, is what makes a second bare word
-answerable. `ls-sql harvest . extra` is ls-sql's own error, exit 1, and it names
-`extra`. Left to argparse it is `unrecognized arguments`, exit 2, which reports
-the token without saying what the grammar wanted in its place. The parser
-therefore runs through `parse_known_args()`, so the leftover survives to reach
-that check. A leftover that starts with a dash goes straight back to argparse,
-which names a misspelled flag better than ls-sql can.
-
-The command word needs no such reading. The top-level parser knows none of the
-commands' flags, so any flag ahead of the command word is argparse's
-`unrecognized arguments`, exit 2. A command word that parses is `sys.argv[1]`.
-A flag belonging to another command is exit 2 for the same reason: the
-command's own parser has never heard of it.
+A second bare word is ls-sql's own error, exit 1. `ls-sql harvest . extra` names
+`extra` and shows the usage line. Left to argparse it is `unrecognized
+arguments`, exit 2, which reports the word without saying what the grammar
+wanted in its place. A misspelled flag stays with argparse, which names it
+better than ls-sql can.
 
 ### Piped is a file type, not the absence of a terminal
 
@@ -179,7 +166,7 @@ Two questions, two tests. Keep them apart:
 
 ### A pipe cannot be an error here
 
-A pipe plus an explicit flag is two input sources, which usually makes it an
+A pipe plus a PATH is two input sources, which usually makes it an
 error. That rule does not survive contact with this grammar.
 
 Every ls-sql command carries a path. If a pipe plus a command were an error,
@@ -221,18 +208,16 @@ ls-sql list . -R
 ls-sql list . --query "SELECT * WHERE ex:cam='fujifilm-x-t5'"
 ls-sql list . --query "SELECT * WHERE zi:ext CONTAINS 'exe'"
 ls-sql list ~/photos --query "SELECT * WHERE ud:2006-london IS NOT NULL"
-ls-sql list . --query "SELECT * WHERE ls:fh IS NULL"
 ```
 
-The predicates are `=`, `CONTAINS`, `IS NOT NULL`, and `IS NULL`. There is no
-`FROM` clause, because there is only one thing to query. Output is a full path
-per line.
+The comparisons are `=`, `CONTAINS`, and `IS NOT NULL`, one to a query. There is
+no `FROM` clause, because there is only one thing to query.
 
 ## harvest
 
 Read file metadata and encode it as tagged key-value pairs into the filename.
 Dry-run by default. Pass `--commit` to execute. Idempotent: a name that already
-carries `^^^` is skipped.
+carries tags is skipped.
 
 ```bash
 ls-sql harvest .                         # preview renames, no changes
@@ -275,7 +260,7 @@ ls-sql set ~/photos/london --tags "ud:trip=london" --commit
 ls-sql set ~/photos/london --tags "ud:trip=london" -R --commit
 
 # select by content hash
-ls-sql set ~/photos --tags "ud:album=london" --fh "ab2c3d,9fs7g1" --commit
+ls-sql set ~/photos --tags "ud:album=london" --fh "ab2c3d,9f57e1" --commit
 ```
 
 ### Operators
@@ -291,27 +276,24 @@ ud:key==        delete    -- removes the tag entirely
 ud:key==value   no-op     -- value present, skip silently
 ```
 
-Against `photo^^^ls:hd=20260504^ls:fh=ab2c3d4e5f^ud:tags=sunny^^^london.jpg`:
+Against `photo^^^ls:fh=ab2c3d4e5f607182^ud:tags=sunny^^^london.jpg`:
 
 ```text
 --tags "ud:tags=rainy"     -> ...^ud:tags=rainy^^^london.jpg
---tags "ud:tags+=foggy"    -> ...^ud:tags=foggy;rainy^^^london.jpg
---tags "ud:tags-=sunny"    -> ...^ls:fh=ab2c3d4e5f^^^london.jpg
---tags "ud:tags=="         -> ...^ls:fh=ab2c3d4e5f^^^london.jpg
+--tags "ud:tags+=foggy"    -> ...^ud:tags=foggy;sunny^^^london.jpg
+--tags "ud:tags-=sunny"    -> photo^^^ls:fh=ab2c3d4e5f607182^^^london.jpg
+--tags "ud:tags=="         -> photo^^^ls:fh=ab2c3d4e5f607182^^^london.jpg
 ```
 
 ### Operator rules
 
-- Overwrite (`=`) works on any tag, any namespace `set` will accept.
-- Append (`+=`) and remove (`-=`) work on any tag. No babysitting. Harvest will
-  overwrite machine-generated tags on the next run anyway.
+- Every operator works on any tag, in any namespace `set` accepts.
 - Values are semicolon-separated, deduplicated, and sorted alphabetically.
 - A tag left empty by `-=` is removed entirely. Empty tags are noise.
-- `ls:fh` is protected. `set` silently skips it. Content integrity is the one
-  thing the tool guards without being asked.
-- Every other 2-letter namespace is reserved for the built-in harvesters, and
-  `set` refuses the whole run rather than touching a file. `ud:` is the blessed
-  user namespace, and anything with one letter or three or more is free.
+- `ud:` is the blessed user namespace, and anything with one letter or three or
+  more is free.
+- Every other 2-letter namespace is reserved for the built-in harvesters, `ls:fh`
+  included. `set` refuses the whole run rather than touching a file.
 
 ### Harvest-first
 
@@ -370,8 +352,13 @@ which is what makes it scriptable.
 
 ## reset
 
-Strip the harvested tags and restore the original filename exactly. The human
-comment right of the second `^^^` is preserved. Dry-run by default.
+Strip every tag, `ud:` tags included, and restore the original filename. A human
+comment is kept, and the boundaries stay with it. Dry-run by default.
+
+```text
+photo^^^ls:fh=ab2c3d4e5f607182^^^.jpg        -> photo.jpg
+photo^^^ls:fh=ab2c3d4e5f607182^^^london.jpg  -> photo^^^^^^london.jpg
+```
 
 ```bash
 ls-sql reset ~/photos             # preview strip
@@ -379,9 +366,8 @@ ls-sql reset ~/photos --commit    # restore original filenames
 ls-sql reset ~/photos --commit -R # recursive
 ```
 
-Named for what it does to the file, not for the flags it removes. Restoration
-is lossless, because the original filename left of the first `^^^` is never
-modified during harvest.
+Restoration is exact, because the part left of the first `^^^` is never modified.
+The tags themselves are gone. `harvest` can rebuild its own, but not a `ud:` tag.
 
 ## Shared flags
 
@@ -390,16 +376,18 @@ modified during harvest.
   and `--dry-run` wins if both are passed.
 - `--verbose` adds the skipped lines to a rename preview, and per-file detail
   to `verify`. `list` has nothing to skip and does not take it.
-- There is no `--quiet`. `list` output is a clean path per line with no summary,
+- There is no `--quiet`. `list` prints one path per line with no summary,
   so there is nothing to silence.
 
 ## Output style
 
-`list` prints a full path per line, and nothing else. That is the pipeable half.
+`list` prints one path per line, and nothing else. That is the pipeable half.
+Each path starts with PATH as typed, so a relative PATH prints relative paths.
 
 ```text
-/Users/go/photos/00234^^^ls:hd=20260503^ls:fh=a3f2c8f91b^ls:dw=512^ls:dh=768^^^.png
-/Users/go/photos/00891^^^ls:hd=20260503^ls:fh=9b1d4e72ac^ls:dw=1024^ls:dh=1024^^^dog-in-tuxedo.png
+$ ls-sql list photos
+photos/00234^^^ls:hd=20260503^ls:fh=a3f2c8f91b6e2d74^^^.png
+photos/00891^^^ls:hd=20260503^ls:fh=9b1d4e72ac05f318^^^dog-in-tuxedo.png
 ```
 
 Pipe it anywhere:
@@ -407,7 +395,7 @@ Pipe it anywhere:
 ```bash
 ls-sql list . -R | grep "dog-in-tuxedo"
 ls-sql list . --query "SELECT * WHERE ls:dw='512'" | wc -l
-ls-sql list . | awk '{print $1}' | xargs open
+ls-sql list . | tr '\n' '\0' | xargs -0 open   # safe with spaces
 ```
 
 ### Rename previews
@@ -418,7 +406,7 @@ print the same shape.
 ```text
    skipped : note.txt  (extension not in whitelist or --ext list)
    dry-run : photo.jpg
-        -> : photo^^^ls:hd=20260805^ls:fh=87428fc522^^^.jpg
+        -> : photo^^^ls:hd=20260805^ls:fh=87428fc5220b9ad1^^^.jpg
 
 2 file(s) dry-run, 1 skipped
   (no files changed -- pass --commit to execute)

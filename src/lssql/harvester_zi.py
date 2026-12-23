@@ -40,7 +40,7 @@ def _extract_zip_tags(filepath: str) -> dict:
     no decompression required.
 
     zi:cnt   total entry count (files and directories, including dot entries)
-    zi:ext   content types, comma-separated extensions, no dots (e.g. jpg,png,txt)
+    zi:ext   content types, semicolon-separated extensions, no dots (e.g. jpg;png;txt)
              directories excluded -- extensions only make sense for files
     zi:dot   dot entry count (files and directories starting with a dot)
              only present when > 0 -- presence alone is the signal

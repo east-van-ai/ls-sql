@@ -1,32 +1,48 @@
-# GitHub CI/CD workflow for Python project
-# Always runs tests then lint and format checks (ruff) on push to main and pull requests,
-# once per Python from the 3.10 floor to 3.15
-name: ci
+name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+
     steps:
       - uses: actions/checkout@v7
-      - name: set up python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+
+      # a full version: setup-uv publishes no major tag after v7
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: install dependencies
-        # the pip upgrade is load-bearing: --group needs pip 25.1 or newer
+
+      - name: Install package and dev dependencies
+        run: uv sync
+
+      - name: Run tests
+        run: uv run pytest
+
+      - name: Lint
         run: |
-          python -m pip install --upgrade pip
-          pip install -e . --group dev
-      - name: pytest
-        run: pytest
-      - name: lint
-        run: |
-          ruff check src tests
-          ruff format --check src tests
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
+  # every run builds, so a branch push proves the wheel, not just the editable install
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # a full version: setup-uv publishes no major tag after v7
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Build
+        run: uv build
